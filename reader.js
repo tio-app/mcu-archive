@@ -1,14 +1,15 @@
 
 'use strict';
-const TBBS_CONFIG={pages:Array.from({length:140},(_,i)=>'pages/'+String(i+1).padStart(3,'0')+'.webp'),thumbs:Array.from({length:140},(_,i)=>'thumbs/'+String(i+1).padStart(3,'0')+'.webp'),pageHeight:1333.3333333333,sound:false,landscape:true,shadow:true,maxZoom:3,introMs:3000};
+const TBBS_CONFIG={pages:Array.from({length:140},(_,i)=>'pages/'+String(i+1).padStart(3,'0')+'.webp'),thumbs:Array.from({length:140},(_,i)=>'thumbs/'+String(i+1).padStart(3,'0')+'.webp'),pageHeight:1333.3333333333,sound:false,landscape:false,shadow:true,maxZoom:3,introMs:3000};
 const $=id=>document.getElementById(id),N=TBBS_CONFIG.pages.length,W=1000,H=TBBS_CONFIG.pageHeight,app=$('app'),book=$('book'),viewport=$('viewport');let canvas=$('gl');
-const paths={list:"M4 6h16M4 12h16M4 18h16",search:"M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21",share:"M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8",heart:"M20.8 8.5c0 4-8.8 10-8.8 10s-8.8-6-8.8-10a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z",back:'M19 12H5m7-7-7 7 7 7',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',first:'M17 5l-7 7 7 7M7 5v14',last:'M7 5l7 7-7 7m10-14v14',rotate:'M20 9a8 8 0 1 0 0 6M20 3v6h-6',grid:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',mute:'M3 9h4l5-5v16l-5-5H3zm13 0 5 6m0-6-5 6',volume:'M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',minus:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21M7 10h6',plus:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21M7 10h6m-3-3v6',fit:'M3 6h18v12H3zm5 3-3 3 3 3m8-6 3 3-3 3',close:'M6 6l12 12M18 6 6 18'};
+const paths={list:"M4 6h16M4 12h16M4 18h16",search:"M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21",share:"M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8",heart:"M20.8 8.5c0 4-8.8 10-8.8 10s-8.8-6-8.8-10a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z",back:'M19 12H5m7-7-7 7 7 7',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',first:'M17 5l-7 7 7 7M7 5v14',last:'M7 5l7 7-7 7m10-14v14',rotate:'M20 9a8 8 0 1 0 0 6M20 3v6h-6',grid:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',mute:'M3 9h4l5-5v16l-5-5H3zm13 0 5 6m0-6-5 6',volume:'M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',exitFull:'M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6',minus:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21M7 10h6',plus:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21M7 10h6m-3-3v6',fit:'M3 6h18v12H3zm5 3-3 3 3 3m8-6 3 3-3 3',close:'M6 6l12 12M18 6 6 18'};
 function icon(el,name){el.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}document.querySelectorAll('[data-icon]').forEach(e=>icon(e,e.dataset.icon));
-function normalInitial(){let n=1;try{n=Number(location.hash.match(/p=(\d+)/)?.[1]||JSON.parse(localStorage.getItem('mcu.archive.v1.page'))||1)}catch{}n=Math.max(1,Math.min(140,Math.round(n)||1));return n===1||n===140?n:n-n%2;}
+function normalInitial(){let n=1;try{n=Number(location.hash.match(/p=(\d+)/)?.[1]||JSON.parse(localStorage.getItem('mcu.archive.v1.page'))||1)}catch{}n=Math.max(1,Math.min(140,Math.round(n)||1));return n;}
 const src=n=>TBBS_CONFIG.pages[n-1]||'';
-let current=normalInitial(),zoom=1,autoRotate=TBBS_CONFIG.landscape,rotated=false,turn=null,drag=null,raf=0,sound=TBBS_CONFIG.sound,audio=null,thumbBuilt=false,hover=false,offset= -W/2;
+let current=normalInitial(),zoom=1,manualLandscape=null,rotated=false,single=false,turn=null,drag=null,raf=0,sound=TBBS_CONFIG.sound,audio=null,thumbBuilt=false,hover=false,offset= -W/2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const spread=n=>n===1?[0,1]:n===N?[N,0]:[n,n+1],normal=n=>{n=clamp(Math.round(Number(n)||1),1,N);return n===1||n===N?n:n-n%2;},next=()=>current===1?2:Math.min(N,current+2),prev=()=>current<=2?1:current-2,shift=n=>n===1?-W/2:n===N?W/2:0;
+// Portrait keeps a single page in the center of the original two-leaf render surface.
+const spread=n=>single?(turn&&!turn.forward?[n,0]:[0,n]):n===1?[0,1]:n===N?[N,0]:[n,n+1],normal=n=>{n=clamp(Math.round(Number(n)||1),1,N);return single||n===1||n===N?n:n-n%2;},next=()=>single?Math.min(N,current+1):current===1?2:Math.min(N,current+2),prev=()=>single?Math.max(1,current-1):current<=2?1:current-2,shift=n=>single?(turn&&!turn.forward?W/2:-W/2):n===1?-W/2:n===N?W/2:0;
 let gl,program,buffer,indices,white,loc,ok=false,ctx=null,engine="none";const textures=new Map(),NX=48,NY=64,verts=new Float32Array((NX+1)*(NY+1)*6);let renderQueued=false;
 // V10: continuous fold-aligned geometry and surface shadows.
 const coverColors={front:[.38,.34,.30],back:[.38,.34,.30]};
@@ -123,7 +124,7 @@ function renderHD(){if(turn){hideHD();return false;}const [l,r]=spread(current),
  // Position each image at actual CSS dimensions; no intermediary pixel buffer or scaling transform.
  const bw=parseFloat(book.style.width)||book.clientWidth,bh=parseFloat(book.style.height)||book.clientHeight;
  if(!bw||!bh){hideHD();return false;}
- const key=[current,bw,bh,devicePixelRatio,...coverColors.front,...coverColors.back].join(':');
+ const key=[current,single,bw,bh,devicePixelRatio,...coverColors.front,...coverColors.back].join(':');
  if(hdKey!==key){const sx=bw/2140,sy=bh/(H+142),ox=70+offset,oy=71,dpr=devicePixelRatio||1;
  const snap=v=>Math.round(v*dpr)/dpr;
  function place(el,x,y,w,h){const left=snap((x+ox)*sx),top=snap((y+oy)*sy),right=snap((x+w+ox)*sx),bottom=snap((y+h+oy)*sy);Object.assign(el.style,{left:left+'px',top:top+'px',width:Math.max(0,right-left)+'px',height:Math.max(0,bottom-top)+'px'});return el;}
@@ -143,23 +144,27 @@ function fallback(){canvas.hidden=true;$('fallback').hidden=false;let [l,r]=spre
 function ui(){let [l,r]=spread(current);$('page').value=current;$('zoomValue').textContent=Math.round(zoom*100)+'%';document.querySelectorAll('[data-nav]').forEach(b=>b.disabled=!!(turn&&!hover)||(['first','prev'].includes(b.dataset.nav)?current===1:current===N));if(thumbBuilt)document.querySelectorAll('.thumb-grid button').forEach((b,i)=>b.classList.toggle('active',i+1===l||i+1===r));book.classList.toggle('zoomed',zoom>1);}
 function paint(){turn=null;hover=false;offset=shift(current);ui();warm();render();window.mcuPageChanged?.();}
 // V19: viewport/orientation changes are independent from book-scale changes.
-let viewState=null,resizePending=false,orientationPending=false;
+let viewState=null,resizePending=false,orientationPending=false,simulatedFull=false,fullBusy=false;
 function physicalOrientation(){const t=screen.orientation?.type;if(t)return t.startsWith('landscape')?'landscape':'portrait';if(typeof window.orientation==='number')return Math.abs(window.orientation)%180===90?'landscape':'portrait';return null;}
 function fullscreenNode(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function isFullscreen(){return !!fullscreenNode()||simulatedFull;}
 function viewportSize(){const root=document.documentElement;return {vw:root.clientWidth||window.innerWidth,vh:root.clientHeight||window.innerHeight};}
+function mobileDevice(vw,vh){return matchMedia('(any-pointer:coarse)').matches||Math.min(vw,vh)<600||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function syncViewport(forceOrientation=false){
- const {vw,vh}=viewportSize(),mobile=matchMedia('(any-pointer:coarse)').matches||Math.min(vw,vh)<600||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),physical=physicalOrientation();
- const physicalChanged=!!(viewState&&physical&&viewState.physical&&physical!==viewState.physical),full=!!fullscreenNode();
+ const {vw,vh}=viewportSize(),mobile=mobileDevice(vw,vh),physical=physicalOrientation();
+ const physicalChanged=!!(viewState&&physical&&viewState.physical&&physical!==viewState.physical),full=isFullscreen();
  const fullChanged=!!(viewState&&full!==viewState.full);
  const aspectChanged=!!(viewState&&(vh>vw)!==(viewState.vh>viewState.vw));
  // Use the actual layout viewport, not screen.orientation (which can lag fullscreen).
  // The root viewport never changes during custom book zoom.
- if(!viewState||forceOrientation||physicalChanged||fullChanged||aspectChanged||mobile!==viewState.mobile)rotated=mobile&&autoRotate&&vh>vw;
- app.classList.toggle('mobile',mobile);app.classList.toggle('rotated',rotated);
+ if(fullChanged||!viewState)manualLandscape=null;
+ const landscape=manualLandscape??full;
+ rotated=mobile&&((vh>vw&&landscape)||(vw>vh&&!landscape));
+ const wasSingle=single;single=mobile&&!landscape;current=normal(current);app.classList.toggle('single',single);app.classList.toggle('mobile',mobile);app.classList.toggle('rotated',rotated);$('rotate').setAttribute('aria-label',single?'Baca landscape':'Baca portrait');$('rotate').title=single?'Baca landscape':'Baca portrait';$('rotate').setAttribute('aria-pressed',String(mobile&&!single));if(wasSingle!==single)window.mcuPageChanged?.();
  app.style.setProperty('--screen-w',vw+'px');app.style.width=(rotated?vh:vw)+'px';app.style.height=(rotated?vw:vh)+'px';
  viewState={vw,vh,mobile,physical,full};
 }
-function layout(){if(!viewState)syncViewport();let h=Math.max(60,Math.min(viewport.clientHeight*(H+142)/(H+20),viewport.clientWidth*(H+142)/2080))*zoom,w=h*2140/(H+142);book.style.width=w+'px';book.style.height=h+'px';book.style.margin='0';const area=viewport.firstElementChild;area.style.width=Math.max(viewport.clientWidth,w*2080/2140)+'px';area.style.height=Math.max(viewport.clientHeight,h*(H+20)/(H+142))+'px';let dpr=Math.min(devicePixelRatio||1,2,4096/Math.max(w,h));const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;render();}
+function layout(){if(!viewState)syncViewport();let h=Math.max(60,Math.min(viewport.clientHeight*(H+142)/(H+20),viewport.clientWidth*(H+142)/(single?1080:2080)))*zoom,w=h*2140/(H+142);book.style.width=w+'px';book.style.height=h+'px';book.style.margin='0';const area=viewport.firstElementChild;area.style.width=Math.max(viewport.clientWidth,w*(single?1080:2080)/2140)+'px';area.style.height=Math.max(viewport.clientHeight,h*(H+20)/(H+142))+'px';let dpr=Math.min(devicePixelRatio||1,2,4096/Math.max(w,h));const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;render();}
 function bookAnchor(p){const r=book.getBoundingClientRect();return rotated?{u:(p.y-r.top)/r.height,v:(r.right-p.x)/r.width}:{u:(p.x-r.left)/r.width,v:(p.y-r.top)/r.height};}
 function keepAnchor(a,p){const r=book.getBoundingClientRect();const x=rotated?r.right-a.v*r.width:r.left+a.u*r.width,y=rotated?r.top+a.u*r.height:r.top+a.v*r.height;viewport.scrollLeft+=rotated?y-p.y:x-p.x;viewport.scrollTop+=rotated?p.x-x:y-p.y;}
 function changeZoom(z){if(turn&&!hover)return;if(hover)paint();zoom=clamp(z,.75,TBBS_CONFIG.maxZoom);layout();ui();requestAnimationFrame(()=>{viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;});}
@@ -189,9 +194,9 @@ function finish(commit){if(!turn)return;hover=false;const t=turn,from={...t.p},t
 function flip(forward){if(hover)paint();if(turn)return;if(!ok){current=forward?next():prev();paint();return;}if(start(forward))finish(true);}
 function go(n){if(turn&&!hover)return;current=normal(n);paint();}
 function logical(e){let r=book.getBoundingClientRect();let u=rotated?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,v=rotated?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height;return{x:u*2140-70-offset,y:v*(H+142)-71};}
-function region(p){let [l,r]=spread(current),forward=p.x>=W;if((forward&&!r)||(!forward&&!l))return null;if(p.x< -20||p.x>2*W+20||p.y< -20||p.y>H+20)return null;return{forward,top:p.y<H/2,corner:Math.abs(p.x-(forward?2*W:0))<W*.17&&Math.min(p.y,H-p.y)<H*.20};}
-function pointerDown(e,capture=book){if(!e.isPrimary||e.button!==0||turn&&!hover)return;let p=logical(e),zone=region(p);if(hover)paint();if(!zone&&zoom<=1)return;drag={id:e.pointerId,x:p.x,y:p.y,cx:e.clientX,cy:e.clientY,sx:viewport.scrollLeft,sy:viewport.scrollTop,forward:zone?.forward??true,top:zone?.top??false,started:false,offset};capture.setPointerCapture(e.pointerId);book.classList.add('dragging');}
-function pointerMove(e){if(!drag){if(e.pointerType!=='mouse'||zoom>1||turn&&!hover||!ok||reduced)return;let p=logical(e),z=region(p);if(z&&z.corner){if(hover&&(turn.forward!==z.forward||(turn.corner.y===0)!==z.top))paint();if(!hover)start(z.forward,z.top,true);if(hover){let t=turn;setPoint({x:t.corner.x+(t.forward?-1:1)*Math.max(25,Math.abs(p.x-t.corner.x)*.65),y:t.corner.y+(t.corner.y===0?1:-1)*Math.max(18,Math.abs(p.y-t.corner.y)*.55)});}}else if(hover)paint();return;}if(e.pointerId!==drag.id)return;let d=drag,dx=e.clientX-d.cx,dy=e.clientY-d.cy;if(zoom>1){viewport.scrollLeft=d.sx-(rotated?dy:dx);viewport.scrollTop=d.sy-(rotated?-dx:dy);return;}let p=logical(e);p.x+=offset-d.offset;if(!d.started&&Math.hypot(p.x-d.x,p.y-d.y)>18)d.started=start(d.forward,d.top);if(d.started&&turn){let c=turn.corner;setPoint({x:c.x+p.x-d.x,y:c.y+p.y-d.y});}}
+function region(p){if(single){if(p.x<W-20||p.x>2*W+20||p.y< -20||p.y>H+20)return null;const forward=p.x>=1.5*W;if(forward?current===N:current===1)return null;return{forward,top:p.y<H/2,corner:Math.abs(p.x-(forward?2*W:W))<W*.17&&Math.min(p.y,H-p.y)<H*.20};}let [l,r]=spread(current),forward=p.x>=W;if((forward&&!r)||(!forward&&!l))return null;if(p.x< -20||p.x>2*W+20||p.y< -20||p.y>H+20)return null;return{forward,top:p.y<H/2,corner:Math.abs(p.x-(forward?2*W:0))<W*.17&&Math.min(p.y,H-p.y)<H*.20};}
+function pointerDown(e,capture=book){if(!e.isPrimary||e.button!==0||turn&&!hover)return;let p=logical(e),zone=region(p);if(hover)paint();if(!zone&&zoom<=1&&!single)return;drag={id:e.pointerId,x:p.x,y:p.y,cx:e.clientX,cy:e.clientY,sx:viewport.scrollLeft,sy:viewport.scrollTop,forward:zone?.forward??true,top:zone?.top??false,started:false,offset};capture.setPointerCapture(e.pointerId);book.classList.add('dragging');}
+function pointerMove(e){if(!drag){if(single||e.pointerType!=='mouse'||zoom>1||turn&&!hover||!ok||reduced)return;let p=logical(e),z=region(p);if(z&&z.corner){if(hover&&(turn.forward!==z.forward||(turn.corner.y===0)!==z.top))paint();if(!hover)start(z.forward,z.top,true);if(hover){let t=turn;setPoint({x:t.corner.x+(t.forward?-1:1)*Math.max(25,Math.abs(p.x-t.corner.x)*.65),y:t.corner.y+(t.corner.y===0?1:-1)*Math.max(18,Math.abs(p.y-t.corner.y)*.55)});}}else if(hover)paint();return;}if(e.pointerId!==drag.id)return;let d=drag,dx=e.clientX-d.cx,dy=e.clientY-d.cy;if(zoom>1){viewport.scrollLeft=d.sx-(rotated?dy:dx);viewport.scrollTop=d.sy-(rotated?-dx:dy);return;}let p=logical(e);p.x+=offset-d.offset;if(!d.started&&Math.hypot(p.x-d.x,p.y-d.y)>18){if(single){if(Math.abs(dx)<Math.abs(dy))return;d.forward=dx<0;}d.started=start(d.forward,d.top);}if(d.started&&turn){let c=turn.corner;setPoint({x:c.x+p.x-d.x,y:c.y+p.y-d.y});}}
 book.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')pointerDown(e);});
 book.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointerMove(e);});
 book.addEventListener('pointerleave',()=>{if(hover&&!drag)paint();});
@@ -215,29 +220,34 @@ viewport.addEventListener('pointerup',e=>endTouch(e),{capture:true});viewport.ad
 for(const type of ['gesturestart','gesturechange','gestureend'])viewport.addEventListener(type,e=>e.preventDefault(),{passive:false});
 // Safari's native pinch must not compete with the reader's two-finger zoom.
 for(const type of ['touchstart','touchmove'])viewport.addEventListener(type,e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault();},{passive:false});
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{switch(b.dataset.nav){case'prev':flip(false);break;case'next':flip(true);break;case'first':go(1);break;case'last':go(N);}});$('page').onchange=e=>go(e.target.value);$('page').onkeydown=e=>{if(e.key==='Enter'){go(e.target.value);e.target.blur();}};$('minus').onclick=()=>changeZoom(zoom-.25);$('plus').onclick=()=>changeZoom(zoom+.25);$('fit').onclick=()=>changeZoom(1);$('rotate').onclick=()=>{if(turn&&!hover)return;if(hover)paint();autoRotate=!autoRotate;clearTouches();syncViewport(true);layout();viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;};
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{switch(b.dataset.nav){case'prev':flip(false);break;case'next':flip(true);break;case'first':go(1);break;case'last':go(N);}});$('page').onchange=e=>go(e.target.value);$('page').onkeydown=e=>{if(e.key==='Enter'){go(e.target.value);e.target.blur();}};$('minus').onclick=()=>changeZoom(zoom-.25);$('plus').onclick=()=>changeZoom(zoom+.25);$('fit').onclick=()=>changeZoom(1);$('rotate').onclick=()=>{if(turn&&!hover)return;if(hover)paint();manualLandscape=single;clearTouches();syncViewport(true);layout();viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;};
 function status(msg){$('status').textContent=msg;clearTimeout(status.timer);status.timer=setTimeout(()=>$('status').textContent='',4000);}
 $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('mcu.archive.v1.sound',JSON.stringify(sound))}catch{};$('sound').setAttribute('aria-pressed',sound);$('sound').title=sound?'Matikan suara halaman':'Aktifkan suara halaman';$('sound').setAttribute('aria-label',$('sound').title);icon($('sound'),sound?'volume':'mute');if(sound)playOpening();};
-$('full').onclick=async()=>{try{
- const root=document.documentElement;
- if(fullscreenNode()){
-  const exit=document.exitFullscreen||document.webkitExitFullscreen;
-  if(exit)await exit.call(document);else status('Keluar layar penuh tidak didukung browser ini.');
- }else{
-  const enter=root.requestFullscreen||root.webkitRequestFullscreen;
-  if(enter)await enter.call(root);else{status('Layar penuh tidak didukung browser ini.');return;}
- }
- // Do not request orientation lock: preserve CSS landscape and avoid extra rotations.
- fullscreenChanged();
-}catch(_){status('Layar penuh tidak tersedia pada browser ini.');}};
+// Fullscreen controls orientation independently of zoom. CSS rotation is the
+// fallback on mobile browsers that cannot enter native fullscreen (e.g. iPhone).
+$('full').onclick=async()=>{
+ if(fullBusy||drag||(turn&&!hover))return;if(hover)paint();fullBusy=true;
+ const exiting=isFullscreen(),root=document.documentElement,{vw,vh}=viewportSize();
+ try{
+  if(simulatedFull){simulatedFull=false;}
+  else if(exiting){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(!exit)throw Error('exit unavailable');await exit.call(document);}
+  else {const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!enter)throw Error('fullscreen unavailable');await enter.call(root);
+   if(!fullscreenNode()&&mobileDevice(vw,vh))simulatedFull=true;
+  }
+ }catch(_){
+  if(!exiting&&mobileDevice(vw,vh)&&!fullscreenNode()){simulatedFull=true;status('Mode layar penuh pembaca aktif.');}
+  else status('Layar penuh tidak tersedia pada browser ini.');
+ }finally{fullBusy=false;fullscreenChanged();}
+};
 function thumbs(open){$('thumbs').hidden=!open;$('thumbToggle').setAttribute('aria-expanded',open);if(open&&!thumbBuilt){let f=document.createDocumentFragment();for(let n=1;n<=N;n++){let b=document.createElement('button'),im=document.createElement('span'),label=document.createElement('span');im.className='thumb-art';im.style.backgroundImage='none';im.style.aspectRatio=W+'/'+H;let thumb=new Image();thumb.loading='lazy';thumb.decoding='async';thumb.alt='';thumb.onerror=()=>{if(thumb.dataset.retried){thumb.onerror=null;thumb.src=src(n)}else{thumb.dataset.retried='1';thumb.src='thumb/'+String(n).padStart(3,'0')+'.webp'}};thumb.src=TBBS_CONFIG.thumbs[n-1]||src(n);thumb.style.cssText='width:100%;height:100%;object-fit:contain;display:block';im.append(thumb);label.textContent=n;b.append(im,label);b.setAttribute('aria-label','Halaman '+n);b.onclick=()=>{go(n);thumbs(false)};f.append(b);}$('thumbGrid').append(f);thumbBuilt=true;}ui();} $('thumbToggle').onclick=()=>thumbs($('thumbs').hidden);$('closeThumb').onclick=()=>thumbs(false);
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||document.querySelector('dialog[open]')||!$('drawer').hidden)return;if(e.key==='ArrowRight'){e.preventDefault();flip(true)}if(e.key==='ArrowLeft'){e.preventDefault();flip(false)}if(e.key==='Home')go(1);if(e.key==='End')go(N);if(e.key==='Escape')thumbs(false);if(e.key==='+')changeZoom(zoom+.25);if(e.key==='-')changeZoom(zoom-.25);});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||document.querySelector('dialog[open]')||!$('drawer').hidden)return;if(e.key==='ArrowRight'){e.preventDefault();flip(true)}if(e.key==='ArrowLeft'){e.preventDefault();flip(false)}if(e.key==='Home')go(1);if(e.key==='End')go(N);if(e.key==='Escape'){thumbs(false);if(simulatedFull){simulatedFull=false;fullscreenChanged();}}if(e.key==='+')changeZoom(zoom+.25);if(e.key==='-')changeZoom(zoom-.25);});
 
 function flushResize(){if(!resizePending||fingers.size)return;requestAnimationFrame(()=>{if(resizePending&&!fingers.size)resize();});}
 function resize(){
  // Ignore visual-viewport pinch resize; never cancel an active custom gesture.
  if(fingers.size||pinch||((window.visualViewport?.scale||1)>1.01)){resizePending=true;return;}
- const {vw,vh}=viewportSize(),physical=physicalOrientation(),force=orientationPending,full=!!fullscreenNode();
+ const {vw,vh}=viewportSize(),physical=physicalOrientation(),force=orientationPending,full=isFullscreen();
  if(!force&&viewState&&vw===viewState.vw&&vh===viewState.vh&&physical===viewState.physical&&full===viewState.full){resizePending=false;return;}
  resizePending=false;orientationPending=false;
  const center={x:window.innerWidth/2,y:window.innerHeight/2},anchor=bookAnchor(center);
@@ -247,8 +257,9 @@ let orientationTimer=0;
 function deviceTurn(){orientationPending=true;resizePending=true;clearTimeout(orientationTimer);orientationTimer=setTimeout(resize,180);}
 let fullscreenTimers=[];
 function fullscreenChanged(){
- const active=!!fullscreenNode(),b=$('full');
- b.setAttribute('aria-pressed',String(active));b.title=active?'Keluar layar penuh':'Layar penuh';b.setAttribute('aria-label',b.title);
+ if(fullscreenNode())simulatedFull=false;
+ const active=isFullscreen(),b=$('full');
+ b.setAttribute('aria-pressed',String(active));icon(b,active?'exitFull':'full');b.title=active?'Keluar layar penuh':'Layar penuh';b.setAttribute('aria-label',b.title);
  for(const id of fullscreenTimers)clearTimeout(id);
  // Mobile browsers update the fullscreen viewport asynchronously, sometimes in several steps.
  // Each pass uses the latest geometry and defers until any active pinch is released.
@@ -297,7 +308,7 @@ let p=current,active=get('active',0,true),seen=new Set(get('seen',[],true)),show
 const ready=()=>spread(current).filter(Boolean).every(n=>hdImages.get(n)?.ready);
 const visiblePage=()=>Math.max(...spread(current));
 function track(name,params={}){const e={event:name,at:new Date().toISOString(),page:p,seconds:Math.floor(active),...params};let log=get('events',[]);log.push(e);put('events',log.slice(-500));if(analytics&&typeof window.gtag==='function'){const {event,at,...payload}=e;window.gtag('event',event,payload)}}
-function initAnalytics(){if(!/^G-[A-Z0-9]+$/i.test(C.analyticsId)||!get('consent',false)||analytics)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.analyticsId,{send_page_view:true});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(C.analyticsId);document.head.append(script);analytics=true}
+function initAnalytics(){if(!/^G-[A-Z0-9]+$/i.test(C.analyticsId)||!get('consent',false)||analytics)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.analyticsId,{send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(C.analyticsId);document.head.append(script);analytics=true}
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2500)}
 function closeDrawer(){$('drawer').hidden=true;$('drawerShade').hidden=true}function showDrawer(tab){if(turn&&!hover)return;if(hover)paint();thumbs(false);drawerTab=tab;$('drawer').hidden=false;$('drawerShade').hidden=false;renderDrawer(tab)}function entry(n,title,sub=''){const b=document.createElement('button');b.className='entry';const num=document.createElement('span');num.className='num';num.textContent=n;const t=document.createElement('span');t.textContent=title;if(sub){const s=document.createElement('small');s.textContent=sub;t.append(s)}b.append(num,t);b.onclick=()=>{closeDrawer();go(n)};return b}function norm(s){return s.toLowerCase().normalize('NFKC').replace(/[‐‑‒–—]/g,'-').replace(/\s+/g,' ').trim()};function renderDrawer(tab){drawerTab=tab;$('drawerTitle').textContent={toc:'Daftar isi',search:'Cari dalam buku',thumb:'Semua halaman'}[tab];document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const c=$('drawerContent');c.replaceChildren();if(tab==='toc'){c.append(entry(1,'Cover'));D.toc.forEach(x=>c.append(entry(x[2],x[1])))}else if(tab==='thumb'){const g=document.createElement('div');g.className='thumb-grid';for(let n=1;n<=N;n++){let b=document.createElement('button'),im=new Image();im.src=TBBS_CONFIG.thumbs[n-1];im.onerror=()=>{if(im.dataset.retry){im.onerror=null;im.src=src(n)}else{im.dataset.retry='1';im.src='thumb/'+String(n).padStart(3,'0')+'.webp'}};im.loading='lazy';im.alt='';b.classList.toggle('current',spread(current).includes(n));b.append(im,document.createTextNode(n));b.onclick=()=>{closeDrawer();go(n)};g.append(b)}c.append(g);requestAnimationFrame(()=>g.querySelector('.current')?.scrollIntoView({block:'center'}))}else{let inp=document.createElement('input');inp.id='query';inp.type='search';inp.placeholder='Contoh: Loki, Doctor Doom…';inp.setAttribute('aria-label','Cari dalam buku');let out=document.createElement('div');c.append(inp,out);inp.oninput=()=>{out.replaceChildren();let q=norm(inp.value);if(q.length<2){out.textContent='Masukkan minimal 2 karakter.';return}let hits=D.pages.filter(x=>norm(x.text).includes(q));let count=document.createElement('small');count.textContent=hits.length+' halaman ditemukan';out.append(count);for(const x of hits){let txt=x.text.replace(/\s+/g,' '),i=norm(txt).indexOf(q);out.append(entry(x.n,x.title,txt.slice(Math.max(0,i-35),i+q.length+90)+'…'))}};inp.focus()}}
 $('tocBtn').onclick=()=>showDrawer('toc');$('searchBtn').onclick=()=>showDrawer('search');$('drawerClose').onclick=closeDrawer;$('drawerShade').onclick=closeDrawer;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderDrawer(b.dataset.tab));$('shareBtn').onclick=async()=>{let url=new URL(location.href);url.hash='p='+current;try{if(navigator.share)await navigator.share({title:'THE MCU ARCHIVE — TIO APP',text:'140 halaman panduan Marvel gratis.',url:url.href});else{await navigator.clipboard.writeText(url.href);toast('Link disalin.')}track('share_book')}catch(e){if(e.name!=='AbortError'){window.prompt('Salin link buku:',url.href)}}};
@@ -308,7 +319,7 @@ function support(source){track('support_click',{placement:source});$('banner').h
 function checkPromos(){if(!ready()||document.hidden||(turn&&!hover)||drag||$('promo').open||$('privacy').open||!$('drawer').hidden||!$('thumbs').hidden)return;const gap=active-lastClose>=C.minGapSeconds;const finalOK=active>=C.finalSeconds&&visiblePage()>=C.finalPage;if(finalOK&&!shown.final&&gap){flag('banner');popup('final');return}if(active>=C.secondSeconds&&!shown.second&&gap){flag('first');popup('second');return}if(active>=C.firstSeconds&&active<C.secondSeconds&&seen.size>=C.firstPages&&!shown.first&&gap){popup('first');return}if(active>=C.bannerSeconds&&!shown.banner&&!finalOK&&gap){flag('banner');$('banner').hidden=false;track('support_impression',{placement:'banner_10m'})}}
 setInterval(()=>{let now=performance.now(),dt=Math.min(1.5,(now-lastTick)/1000);lastTick=now;if(!document.hidden&&document.hasFocus()&&ready()&&!$('promo').open&&!$('privacy').open&&(!turn||hover)&&!drag&&$('drawer').hidden&&$('thumbs').hidden){active+=dt;put('active',active,true);if(Math.floor(active)%30===0&&Math.floor(active)!==Math.floor(active-dt))track('reading_time',{active_seconds:Math.floor(active)});checkPromos()}},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){put('active',active,true);track('reading_pause',{active_seconds:Math.floor(active)})}else lastTick=performance.now()});
-$('privacyBtn').onclick=()=>{$('analyticsNote').textContent=C.analyticsId?'Analytics agregat opsional dikirim ke Google Analytics jika diaktifkan.':'Analytics agregat belum dikonfigurasi. Catatan interaksi hanya lokal.';$('analyticsToggle').hidden=!C.analyticsId;$('analyticsToggle').textContent=get('consent',false)?'Nonaktifkan analytics':'Aktifkan analytics opsional';$('privacy').showModal()};$('privacyClose').onclick=()=>$('privacy').close();$('analyticsToggle').onclick=()=>{put('consent',!get('consent',false));if(!get('consent',false)&&C.analyticsId)window['ga-disable-'+C.analyticsId]=true;location.reload()};$('clearData').onclick=()=>{for(const store of [localStorage,sessionStorage])try{for(let i=store.length-1;i>=0;i--){let k=store.key(i);if(k?.startsWith(L)||k?.startsWith(S))store.removeItem(k)}}catch{}location.hash='p=1';location.reload()};
+$('privacyBtn').onclick=()=>{$('analyticsNote').textContent=C.analyticsId?'Google Analytics opsional mengukur kunjungan, halaman, durasi dan klik dukungan. Izin dapat diubah kapan saja.':'Analytics agregat belum dikonfigurasi. Catatan interaksi hanya lokal.';$('analyticsToggle').hidden=!C.analyticsId;$('analyticsToggle').textContent=get('consent',false)?'Nonaktifkan analytics':'Aktifkan analytics opsional';$('privacy').showModal()};$('privacyClose').onclick=()=>$('privacy').close();$('analyticsToggle').onclick=()=>{put('consent',!get('consent',false));if(!get('consent',false)&&C.analyticsId)window['ga-disable-'+C.analyticsId]=true;location.reload()};$('clearData').onclick=()=>{for(const store of [localStorage,sessionStorage])try{for(let i=store.length-1;i>=0;i--){let k=store.key(i);if(k?.startsWith(L)||k?.startsWith(S))store.removeItem(k)}}catch{}location.hash='p=1';location.reload()};
 
 function markPage(){p=current;put('page',p);history.replaceState(null,'','#p='+p);if(p!==lastPage){track('page_view_book',{page:p});if(lastPage)track('page_flip',{from:lastPage,to:p});lastPage=p;} }
 window.mcuPageChanged=markPage;
@@ -316,5 +327,9 @@ setInterval(()=>{if(ready()&&!turn){spread(current).filter(Boolean).forEach(n=>s
 window.addEventListener('hashchange',()=>{let n=Number(location.hash.match(/p=(\d+)/)?.[1]);if(n&&normal(n)!==current)go(n)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 initAnalytics();markPage();track('book_open');
-window.MCU_DEBUG={get state(){return {p:current,active,seen:[...seen],shown:{...shown},turning:!!turn&&!hover,engine,rotated,suppressed:false}},events:()=>get('events',[])};
+const gaChoice=$('gaChoice');
+if(/^G-[A-Z0-9]+$/i.test(C.analyticsId)&&get('consent',null)===null)gaChoice.hidden=false;
+$('gaAllow').onclick=()=>{put('consent',true);gaChoice.hidden=true;initAnalytics();track('book_open');track('page_view_book',{page:current});};
+$('gaReject').onclick=()=>{put('consent',false);gaChoice.hidden=true;};
+window.MCU_DEBUG={get state(){return {p:current,active,seen:[...seen],shown:{...shown},turning:!!turn&&!hover,engine,rotated,single,fullscreen:isFullscreen(),simulatedFull,suppressed:false}},events:()=>get('events',[])};
 })();
